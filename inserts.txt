@@ -1,0 +1,11 @@
+INSERT INTO temporadas (nome, sigla, dt_lancamento, tipo, ordem_cronologica) VALUES
+('Iniciação', 'AOP', '2020', 'Principal', 3),
+('Segredo na Floresta', 'OSNF', '2020', 'Principal', 16),
+('Desconjuração', 'OPD', '2020', 'Principal', 20),
+('Calamidade', 'OPC', '2021', 'Principal', 13),
+('Segredo na Ilha', 'OSNI', '2022', 'Spin-off', 8),
+('Sinais do Outro Lado', 'SDOL', '2022', 'Spin-off', 7),
+('Quarentena', 'QRT', '2023', 'Spin-off', 2),
+('Natal Macabro', 'NM', '2024', 'Spin-off', 3),
+('Hexatombe', 'HEX', '2025', 'Spin-off', 10),
+('A Vigília', 'AV', '2026', 'Spin-off', 3);

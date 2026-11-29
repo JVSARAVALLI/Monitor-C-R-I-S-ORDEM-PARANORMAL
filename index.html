@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C.R.I.S. — Ordem Paranormal | Monitor de Exposição</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Open+Sans:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #000000;
+    --surface-dark: #0a0809;
+    --surface-card: rgba(18, 12, 13, 0.84);
+    --red-deep: #371211;
+    --red-dark: #7d1416;
+    --red-mid: #c0191f;
+    --red-vivid: #df2531;
+    --red-bright: #e51e1b;
+    --red-glass-45: rgba(223, 37, 49, 0.45);
+    --red-glass-65: rgba(223, 37, 49, 0.65);
+    --text-white: #ffffff;
+    --text-muted: #a19da3;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-red: rgba(223, 37, 49, 0.42);
+    --ordo: #38bdf8;
+    --escriptas: #df2531;
+    --neutro: #c084fc;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-void);
+    color: var(--text-white);
+    line-height: 1.55;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .ambient-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 18% 22%, rgba(125, 20, 22, 0.48) 0%, transparent 48%),
+      radial-gradient(circle at 82% 75%, rgba(192, 25, 31, 0.35) 0%, transparent 52%),
+      radial-gradient(circle at 50% 0%, rgba(223, 37, 49, 0.22) 0%, transparent 55%),
+      #000000;
+  }
+
+  .ambient-waves {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.42;
+    background-image:
+      repeating-radial-gradient(circle at 50% -10%, transparent 0, transparent 28px, rgba(223, 37, 49, 0.07) 29px, transparent 30px);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+  }
+
+  .hero-header {
+    position: relative;
+    text-align: center;
+    padding: 36px 20px 28px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: linear-gradient(180deg, rgba(55, 18, 17, 0.35) 0%, rgba(0, 0, 0, 0) 100%);
+  }
+
+  .hero-beam {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 200px;
+    background: radial-gradient(ellipse at top, rgba(223, 37, 49, 0.55) 0%, rgba(125, 20, 22, 0.15) 55%, transparent 75%);
+    filter: blur(18px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 1020px;
+    margin: 0 auto;
+  }
+
+  .top-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #e5e5e5;
+  }
+
+  .hero-pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red-vivid);
+    box-shadow: 0 0 10px var(--red-vivid);
+  }
+
+  .crud-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(40, 47, 50, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--text-white);
+    text-decoration: none;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: 0.2s;
+  }
+
+  .crud-link:hover {
+    background: var(--red-glass-45);
+    border-color: var(--red-vivid);
+  }
+
+  .hero-title {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.5rem, 3.6vw, 2.35rem);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #ffffff 30%, #b8b2b5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-title span {
+    background: linear-gradient(180deg, #ff4b55 0%, #df2531 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle {
+    margin: 8px auto 20px;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    max-width: 660px;
+  }
+
+  .main-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(15, 12, 13, 0.85);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(12px);
+  }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: 0;
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn:hover { color: var(--text-white); }
+
+  .tab-btn.active {
+    background: var(--text-white);
+    color: var(--bg-void);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.25);
+  }
+
+  .container {
+    max-width: 1360px;
+    margin: 26px auto 60px;
+    padding: 0 20px;
+  }
+
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 16px 18px;
+    backdrop-filter: blur(12px);
+  }
+
+  .stat-card .label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .stat-card .value {
+    margin-top: 4px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text-white);
+  }
+
+  .stat-card .value span { color: var(--red-vivid); }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 22px;
+    align-items: start;
+  }
+
+  @media (max-width: 1020px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: linear-gradient(180deg, rgba(22, 17, 19, 0.88) 0%, rgba(10, 8, 9, 0.95) 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 22px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  }
+
+  .card + .card { margin-top: 18px; }
+
+  .card h3 {
+    margin: 0 0 8px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.02rem;
+    letter-spacing: 0.04em;
+  }
+
+  .char-card {
+    background: linear-gradient(180deg, rgba(22, 17, 19, 0.9) 0%, rgba(10, 8, 9, 0.96) 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 18px;
+    backdrop-filter: blur(14px);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .char-card:hover {
+    border-color: var(--border-red);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 24px rgba(223, 37, 49, 0.14);
+  }
+
+  .char-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .char-name {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  .alias-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    vertical-align: middle;
+  }
+
+  .char-meta {
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+  }
+
+  .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 14px 0 12px;
+  }
+
+  .sub-tab {
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.77rem;
+    font-weight: 600;
+    transition: 0.2s;
+  }
+
+  .sub-tab:hover {
+    border-color: rgba(255, 255, 255, 0.25);
+    color: var(--text-white);
+  }
+
+  .sub-tab.active {
+    background: var(--red-glass-45);
+    color: var(--text-white);
+    border-color: var(--red-vivid);
+  }
+
+  .badge {
+    font-size: 0.67rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .badge.ordo { background: rgba(56, 189, 248, 0.12); color: var(--ordo); border: 1px solid rgba(56, 189, 248, 0.45); }
+  .badge.escriptas { background: var(--red-glass-45); color: #fff; border: 1px solid var(--red-vivid); }
+  .badge.neutro { background: rgba(192, 132, 252, 0.14); color: var(--neutro); border: 1px solid rgba(192, 132, 252, 0.45); }
+  .badge.principal { background: var(--red-glass-45); color: #fff; border: 1px solid var(--red-vivid); }
+  .badge.spinoff { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+  .badge.status-vivo { background: rgba(34, 197, 94, 0.14); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
+  .badge.status-morto { background: rgba(223, 37, 49, 0.25); color: #fca5a5; border: 1px solid var(--red-vivid); }
+  .badge.status-outro { background: rgba(245, 158, 11, 0.14); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+  .season-state-banner {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 0.86rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  th {
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.69rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  tbody tr:hover { background: rgba(223, 37, 49, 0.07); }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0 18px;
+    align-items: center;
+  }
+
+  .filter-bar input, .filter-bar select {
+    max-width: 245px;
+  }
+
+  .ranking-summary-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(223, 37, 49, 0.12);
+    border: 1px solid var(--border-red);
+    font-size: 0.82rem;
+    margin-bottom: 12px;
+  }
+
+  form label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 12px 0 5px;
+  }
+
+  input, select {
+    width: 100%;
+    background: rgba(12, 12, 14, 0.9);
+    color: var(--text-white);
+    border: 1px solid var(--border-subtle);
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--red-vivid);
+    box-shadow: 0 0 0 3px rgba(223, 37, 49, 0.2);
+  }
+
+  button.primary {
+    margin-top: 16px;
+    width: 100%;
+    background: linear-gradient(180deg, var(--red-bright) 0%, var(--red-mid) 100%);
+    color: var(--text-white);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(223, 37, 49, 0.35);
+    transition: 0.2s;
+  }
+
+  button.primary:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 8px 26px rgba(223, 37, 49, 0.55);
+  }
+
+  .btn-mini {
+    background: rgba(40, 47, 50, 0.65);
+    color: var(--text-white);
+    border: 1px solid var(--border-subtle);
+    padding: 8px 13px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+    transition: 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-mini:hover {
+    background: var(--red-glass-45);
+    border-color: var(--red-vivid);
+  }
+
+  .part-row {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .part-row-top {
+    display: grid;
+    grid-template-columns: 1fr 84px auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .part-row-mid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .part-row select, .part-row input {
+    padding: 7px 9px;
+    font-size: 0.82rem;
+  }
+
+  .quota-box {
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    background: rgba(223, 37, 49, 0.12);
+    border: 1px solid var(--border-red);
+    color: #f3d5d7;
+  }
+
+  .quota-box.full {
+    background: rgba(223, 37, 49, 0.35);
+    border-color: var(--red-vivid);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .error-banner {
+    background: var(--red-glass-45);
+    border: 1px solid var(--red-vivid);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-size: 0.9rem;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="ambient-backdrop"></div>
+<div class="ambient-waves"></div>
+
+<header class="hero-header">
+  <div class="hero-beam"></div>
+  <div class="hero-content">
+    <div class="top-actions">
+      <div class="hero-pill">
+        <span class="dot"></span>
+        <span>Sistema C.R.I.S. // Monitoramento Paranormal</span>
+      </div>
+      <a href="crud.html" class="crud-link">⚙ Terminal CRUD (Editar Registros)</a>
+    </div>
+    <h1 class="hero-title"><span>ORDEM PARANORMAL</span> // Tempo de Exposição</h1>
+    <p class="hero-subtitle">
+      Acompanhe a cronologia de cada campanha, evoluções de identidade (ex: Cesar Oliveira Cohen → Kaiser), status por episódio e rankings filtráveis.
+    </p>
+
+    <nav class="main-tabs">
+      <button class="tab-btn active" data-tab="personagens">Personagens &amp; Horas</button>
+      <button class="tab-btn" data-tab="temporadas">Temporadas &amp; Episódios</button>
+      <button class="tab-btn" data-tab="ranking">Ranking Geral</button>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <div id="errorBox" class="error-banner hidden"></div>
+
+  <div class="stats-bar" id="statsBar"></div>
+
+  <!-- ABA 1: PERSONAGENS -->
+  <section id="tab-personagens">
+    <div class="filter-bar">
+      <input type="text" id="filtroNomePersonagem" placeholder="Filtrar por nome, codinome ou jogador...">
+      <select id="filtroFaccaoPersonagem">
+        <option value="TODAS">Todas as Facções (Atual)</option>
+        <option value="Ordo Realitas">Ordo Realitas</option>
+        <option value="Escriptas">Escriptas</option>
+        <option value="Neutro / Outros">Neutro / Outros</option>
+      </select>
+      <select id="filtroStatusPersonagem">
+        <option value="TODOS">Todas as Condições (Atual)</option>
+        <option value="Vivo">Vivo</option>
+        <option value="Morto">Morto</option>
+        <option value="Desaparecido">Desaparecido</option>
+        <option value="Desconhecido">Desconhecido</option>
+      </select>
+    </div>
+
+    <div class="grid-2">
+      <div id="listaPersonagens"></div>
+
+      <aside class="card">
+        <h3>Novo Agente / Marcado</h3>
+        <small style="color:var(--text-muted)">Cadastre o personagem com seu nome original. Se ele mudar de nome em uma temporada futura (ex: Kaiser), defina o codinome na temporada ou no episódio.</small>
+        <form id="formPersonagem">
+          <label>Nome do Personagem *</label>
+          <input type="text" name="nome" required placeholder="Ex: Cesar Oliveira Cohen">
+
+          <label>Jogador(a)</label>
+          <input type="text" name="jogador" placeholder="Ex: Calango">
+
+          <label>Facção / Lado Inicial *</label>
+          <select name="faccao">
+            <option value="Ordo Realitas">Ordo Realitas</option>
+            <option value="Escriptas">Escriptas</option>
+            <option value="Neutro / Outros">Neutro / Outros</option>
+          </select>
+
+          <label>Condição Inicial *</label>
+          <select name="status_vida">
+            <option value="Vivo">Vivo</option>
+            <option value="Morto">Morto</option>
+            <option value="Desaparecido">Desaparecido</option>
+            <option value="Desconhecido">Desconhecido</option>
+          </select>
+
+          <button type="submit" class="primary">Registrar Personagem</button>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ABA 2: TEMPORADAS & EPISÓDIOS -->
+  <section id="tab-temporadas" class="hidden">
+    <div class="grid-2">
+      <div id="listaTemporadas"></div>
+
+      <div>
+        <aside class="card">
+          <h3>Nova Temporada / Spin-off</h3>
+          <form id="formTemporada">
+            <label>Nome da Temporada *</label>
+            <input type="text" name="nome" required placeholder="Ex: Desconjuração">
+
+            <label>Sigla *</label>
+            <input type="text" name="sigla" required maxlength="20" placeholder="Ex: OPD">
+
+            <label>Ano de Lançamento *</label>
+            <input type="text" name="dt_lancamento" required maxlength="4" pattern="\d{4}" placeholder="Ex: 2020">
+
+            <label>Tipo de Campanha *</label>
+            <select name="tipo">
+              <option value="Principal">Linhagem Principal</option>
+              <option value="Spin-off">Spin-off</option>
+            </select>
+
+            <label>Máximo de Episódios da Temporada *</label>
+            <input type="number" name="max_episodios" required min="1" value="20" placeholder="Ex: 20">
+
+            <button type="submit" class="primary">Salvar Temporada</button>
+          </form>
+        </aside>
+
+        <aside class="card">
+          <h3>Registrar Episódio &amp; Participações</h3>
+          <form id="formEpisodio">
+            <label>Temporada *</label>
+            <select name="temporada_id" id="epTemporadaSelect" required></select>
+            <div id="quotaInfo" class="quota-box"></div>
+
+            <label>Número do Episódio *</label>
+            <input type="number" name="numero" id="epNumeroInput" required min="1" value="1">
+
+            <label>Título do Episódio *</label>
+            <input type="text" name="titulo" required placeholder="Ex: Desconjuração">
+
+            <label>Duração Total do Episódio (em minutos) *</label>
+            <input type="number" name="duracao_minutos" id="epDuracao" required min="1" value="240">
+
+            <label>Data de Exibição (opcional)</label>
+            <input type="date" name="data_exibicao">
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+              <label style="margin:0">Participantes &amp; Status no Episódio</label>
+              <button type="button" class="btn-mini" id="btnAddPart">+ Personagem</button>
+            </div>
+            <div id="participantesContainer"></div>
+
+            <button type="submit" class="primary" id="btnSalvarEpisodio">Registrar Episódio</button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 3: RANKING GERAL -->
+  <section id="tab-ranking" class="hidden">
+    <div class="card">
+      <h3>Ranking Consolidado de Tempo de Tela</h3>
+      <small style="color:var(--text-muted)">Filtre por campanha, episódio específico, facção, condição ou pesquise por nome/codinome.</small>
+
+      <div class="filter-bar">
+        <select id="rankFiltroTemporada">
+          <option value="TODAS">Todas as Temporadas</option>
+        </select>
+
+        <select id="rankFiltroEpisodio">
+          <option value="TODOS">Todos os Episódios</option>
+        </select>
+
+        <select id="rankFiltroFaccao">
+          <option value="TODAS">Todas as Facções</option>
+          <option value="Ordo Realitas">Ordo Realitas</option>
+          <option value="Escriptas">Escriptas</option>
+          <option value="Neutro / Outros">Neutro / Outros</option>
+        </select>
+
+        <select id="rankFiltroStatus">
+          <option value="TODOS">Todas as Condições</option>
+          <option value="Vivo">Vivo</option>
+          <option value="Morto">Morto</option>
+          <option value="Desaparecido">Desaparecido</option>
+          <option value="Desconhecido">Desconhecido</option>
+        </select>
+
+        <input type="text" id="rankFiltroBusca" placeholder="Buscar nome, codinome ou jogador...">
+
+        <button type="button" class="btn-mini" id="btnLimparFiltrosRanking">Limpar Filtros</button>
+      </div>
+
+      <div class="ranking-summary-pill" id="rankingResumoPill"></div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Personagem (Identidade no Recorte)</th>
+            <th>Jogador</th>
+            <th>Facção</th>
+            <th>Condição</th>
+            <th>Episódios</th>
+            <th>Tempo Acumulado</th>
+          </tr>
+        </thead>
+        <tbody id="rankingBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+let STATE = { temporadas: [], episodios: [], personagens: [], personagem_temporada: [], participacoes: [] };
+const FILTRO_TEMP_POR_PERSONAGEM = {};
+
+function formatarHoras(minutos) {
+  const m = Number(minutos) || 0;
+  const h = Math.floor(m / 60);
+  const resto = m % 60;
+  return `${h}h ${String(resto).padStart(2, '0')}m`;
+}
+
+function badgeClass(faccao) {
+  if (faccao === 'Ordo Realitas') return 'ordo';
+  if (faccao === 'Escriptas') return 'escriptas';
+  return 'neutro';
+}
+
+function statusBadgeClass(status) {
+  if (status === 'Vivo') return 'status-vivo';
+  if (status === 'Morto') return 'status-morto';
+  return 'status-outro';
+}
+
+function obterTodosCodinomes(personagemId) {
+  const aliases = (STATE.personagem_temporada || [])
+    .filter(pt => Number(pt.personagem_id) === Number(personagemId) && pt.nome_na_temporada)
+    .map(pt => pt.nome_na_temporada.trim());
+  return [...new Set(aliases)];
+}
+
+function obterIdentidadeMaisRecente(personagem) {
+  const vinculos = (STATE.personagem_temporada || [])
+    .filter(pt => Number(pt.personagem_id) === Number(personagem.id) && pt.nome_na_temporada);
+
+  if (vinculos.length === 0) {
+    return { nomeExibicao: personagem.nome, nomeBase: null };
+  }
+
+  const ultimo = vinculos[vinculos.length - 1];
+  if (ultimo.nome_na_temporada && ultimo.nome_na_temporada !== personagem.nome) {
+    return {
+      nomeExibicao: ultimo.nome_na_temporada,
+      nomeBase: personagem.nome
+    };
+  }
+  return { nomeExibicao: personagem.nome, nomeBase: null };
+}
+
+function mostrarErro(msg) {
+  const box = document.getElementById('errorBox');
+  if (!msg) { box.classList.add('hidden'); return; }
+  box.textContent = msg;
+  box.classList.remove('hidden');
+}
+
+async function carregarDados() {
+  try {
+    const res = await fetch(`api.php?action=dashboard&_t=${Date.now()}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.erro || 'Erro ao carregar dados do MySQL.');
+    STATE = data;
+    mostrarErro('');
+    renderTudo();
+  } catch (err) {
+    mostrarErro(err.message);
+  }
+}
+
+function renderStats() {
+  const totalMinEps = STATE.episodios.reduce((acc, e) => acc + Number(e.duracao_minutos), 0);
+  const vivos = STATE.personagens.filter(p => p.status_vida === 'Vivo').length;
+  const mortos = STATE.personagens.filter(p => p.status_vida === 'Morto').length;
+
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-card">
+      <div class="label">Temporadas &amp; Spin-offs</div>
+      <div class="value">${STATE.temporadas.length}</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Episódios Catalogados</div>
+      <div class="value">${STATE.episodios.length}</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Tempo Total de Campanha</div>
+      <div class="value"><span>${formatarHoras(totalMinEps)}</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Agentes (Vivos / Mortos)</div>
+      <div class="value">${STATE.personagens.length} <span style="font-size:0.9rem">(${vivos}V / ${mortos}M)</span></div>
+    </div>
+  `;
+}
+
+function renderPersonagens() {
+  const container = document.getElementById('listaPersonagens');
+  const busca = (document.getElementById('filtroNomePersonagem')?.value || '').toLowerCase().trim();
+  const fFaccao = document.getElementById('filtroFaccaoPersonagem')?.value || 'TODAS';
+  const fStatus = document.getElementById('filtroStatusPersonagem')?.value || 'TODOS';
+
+  const filtrados = STATE.personagens.filter(p => {
+    const codinomes = obterTodosCodinomes(p.id).join(' ').toLowerCase();
+    const matchNome = !busca
+      || p.nome.toLowerCase().includes(busca)
+      || codinomes.includes(busca)
+      || (p.jogador || '').toLowerCase().includes(busca);
+    const matchFaccao = fFaccao === 'TODAS' || p.faccao === fFaccao;
+    const matchStatus = fStatus === 'TODOS' || p.status_vida === fStatus;
+    return matchNome && matchFaccao && matchStatus;
+  });
+
+  if (filtrados.length === 0) {
+    container.innerHTML = `<div class="card" style="color:var(--text-muted)">Nenhum personagem encontrado para o filtro selecionado.</div>`;
+    return;
+  }
+
+  container.innerHTML = filtrados.map(p => {
+    const parts = STATE.participacoes.filter(pa => Number(pa.personagem_id) === Number(p.id));
+    const vinculosTemp = (STATE.personagem_temporada || []).filter(pt => Number(pt.personagem_id) === Number(p.id));
+
+    const tempIdsSet = new Set([
+      ...parts.map(pa => Number(pa.temporada_id)),
+      ...vinculosTemp.map(pt => Number(pt.temporada_id))
+    ]);
+
+    const temporadasDoPers = STATE.temporadas.filter(t => tempIdsSet.has(Number(t.id)));
+    const tempSelecionada = FILTRO_TEMP_POR_PERSONAGEM[p.id] || 'TODAS';
+
+    const partsFiltradas = tempSelecionada === 'TODAS'
+      ? parts
+      : parts.filter(pa => String(pa.temporada_id) === String(tempSelecionada));
+
+    const minFiltrado = partsFiltradas.reduce((acc, item) => acc + Number(item.minutos_participados), 0);
+
+    const estadoTempAtual = tempSelecionada !== 'TODAS'
+      ? vinculosTemp.find(pt => String(pt.temporada_id) === String(tempSelecionada))
+      : null;
+
+    // Define o nome principal exibido no card conforme a aba selecionada
+    let nomePrincipal = p.nome;
+    let subIdentidade = '';
+
+    if (tempSelecionada === 'TODAS') {
+      const idRecente = obterIdentidadeMaisRecente(p);
+      nomePrincipal = idRecente.nomeExibicao;
+      if (idRecente.nomeBase) {
+        subIdentidade = `<span class="alias-tag">aka ${idRecente.nomeBase}</span>`;
+      }
+    } else if (estadoTempAtual && estadoTempAtual.nome_na_temporada && estadoTempAtual.nome_na_temporada !== p.nome) {
+      nomePrincipal = estadoTempAtual.nome_na_temporada;
+      subIdentidade = `<span class="alias-tag">Nascido: ${p.nome}</span>`;
+    }
+
+    return `
+      <article class="char-card">
+        <div class="char-header">
+          <div>
+            <h4 class="char-name">
+              ${nomePrincipal}
+              ${subIdentidade}
+              <span style="color:var(--text-muted);font-family:'Open Sans';font-weight:400;font-size:0.88rem">${p.jogador ? `(${p.jogador})` : ''}</span>
+            </h4>
+            <div class="char-meta">
+              <span>Condição Atual:</span>
+              <span class="badge ${statusBadgeClass(p.status_vida)}">${p.status_vida}</span>
+              <span>• Total Geral: <strong class="mono" style="color:#fff">${formatarHoras(p.total_minutos)}</strong></span>
+            </div>
+          </div>
+          <span class="badge ${badgeClass(p.faccao)}">${p.faccao}</span>
+        </div>
+
+        <div class="sub-tabs">
+          <button class="sub-tab ${tempSelecionada === 'TODAS' ? 'active' : ''}"
+                  onclick="setFiltroTemporadaPersonagem(${p.id}, 'TODAS')">
+            Todas (${parts.length} eps)
+          </button>
+          ${temporadasDoPers.map(t => {
+            const vinc = vinculosTemp.find(pt => Number(pt.temporada_id) === Number(t.id));
+            const labelNome = vinc && vinc.nome_na_temporada ? ` [${vinc.nome_na_temporada}]` : '';
+            const labelStatus = vinc ? ` • ${vinc.status_na_temporada}` : '';
+            return `
+              <button class="sub-tab ${String(tempSelecionada) === String(t.id) ? 'active' : ''}"
+                      onclick="setFiltroTemporadaPersonagem(${p.id}, '${t.id}')">
+                ${t.sigla} (${t.dt_lancamento})${labelNome}${labelStatus}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        ${estadoTempAtual ? `
+          <div class="season-state-banner">
+            <span style="color:var(--text-muted)">Em <strong>[${estadoTempAtual.temporada_sigla}]</strong> como <strong>${estadoTempAtual.nome_na_temporada || p.nome}</strong>:</span>
+            <span class="badge ${badgeClass(estadoTempAtual.faccao_na_temporada)}">${estadoTempAtual.faccao_na_temporada}</span>
+            <span class="badge ${statusBadgeClass(estadoTempAtual.status_na_temporada)}">${estadoTempAtual.status_na_temporada}</span>
+          </div>
+        ` : ''}
+
+        <div style="font-size:0.84rem;color:var(--text-muted);margin-bottom:6px">
+          Exposição nesta visão: <strong class="mono" style="color:var(--text-white)">${formatarHoras(minFiltrado)}</strong>
+        </div>
+
+        ${partsFiltradas.length === 0 ? `<small style="color:var(--text-muted)">Nenhuma participação neste filtro.</small>` : `
+          <table>
+            <thead>
+              <tr>
+                <th>Temp.</th>
+                <th>Identidade</th>
+                <th>Episódio</th>
+                <th>Facção na Sessão</th>
+                <th>Status no Ep.</th>
+                <th>Tempo</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${partsFiltradas.map(pa => {
+                const statusEp = pa.status_na_sessao || 'Vivo';
+                const nomeNoEp = pa.nome_na_temporada || p.nome;
+                return `
+                  <tr>
+                    <td><strong>${pa.temporada_sigla}</strong> <small style="color:var(--text-muted)">(${pa.temporada_ano})</small></td>
+                    <td><strong>${nomeNoEp}</strong></td>
+                    <td>Ep. ${pa.ep_numero} — ${pa.ep_titulo}</td>
+                    <td><span class="badge ${badgeClass(pa.lado_na_sessao)}">${pa.lado_na_sessao}</span></td>
+                    <td><span class="badge ${statusBadgeClass(statusEp)}">${statusEp}</span></td>
+                    <td class="mono">${formatarHoras(pa.minutos_participados)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `}
+      </article>
+    `;
+  }).join('');
+}
+
+window.setFiltroTemporadaPersonagem = (personagemId, temporadaId) => {
+  FILTRO_TEMP_POR_PERSONAGEM[personagemId] = temporadaId;
+  renderPersonagens();
+};
+
+function atualizarQuotaTemporadaForm() {
+  const select = document.getElementById('epTemporadaSelect');
+  const quotaBox = document.getElementById('quotaInfo');
+  const numInput = document.getElementById('epNumeroInput');
+  const btnSalvar = document.getElementById('btnSalvarEpisodio');
+
+  const tempId = Number(select.value);
+  const temp = STATE.temporadas.find(t => Number(t.id) === tempId);
+  if (!temp) return;
+
+  const registrados = Number(temp.total_episodios);
+  const max = Number(temp.max_episodios);
+  const epsDaTemp = STATE.episodios.filter(e => Number(e.temporada_id) === tempId);
+  const proximoNumero = epsDaTemp.length > 0 ? Math.max(...epsDaTemp.map(e => Number(e.numero))) + 1 : 1;
+
+  numInput.max = max;
+  numInput.value = Math.min(proximoNumero, max);
+
+  if (registrados >= max) {
+    quotaBox.className = 'quota-box full';
+    quotaBox.textContent = `Limite atingido: [${temp.sigla}] já possui ${registrados} de ${max} episódios.`;
+    btnSalvar.disabled = true;
+    btnSalvar.style.opacity = '0.5';
+  } else {
+    quotaBox.className = 'quota-box';
+    quotaBox.textContent = `Progresso de [${temp.sigla}]: ${registrados} de ${max} episódios cadastrados.`;
+    btnSalvar.disabled = false;
+    btnSalvar.style.opacity = '1';
+  }
+
+  document.querySelectorAll('#participantesContainer .part-row').forEach(row => {
+    const selP = row.querySelector('.p-id');
+    const pId = Number(selP.value);
+    const vinc = (STATE.personagem_temporada || []).find(
+      pt => Number(pt.personagem_id) === pId && Number(pt.temporada_id) === tempId
+    );
+    const opt = selP.selectedOptions[0];
+    row.querySelector('.p-faccao').value = vinc ? vinc.faccao_na_temporada : (opt?.dataset.faccao || 'Ordo Realitas');
+    row.querySelector('.p-status').value = vinc ? vinc.status_na_temporada : (opt?.dataset.status || 'Vivo');
+    row.querySelector('.p-alias').value = vinc?.nome_na_temporada || '';
+  });
+}
+
+function renderTemporadas() {
+  const container = document.getElementById('listaTemporadas');
+  const select = document.getElementById('epTemporadaSelect');
+
+  select.innerHTML = STATE.temporadas.map(t =>
+    `<option value="${t.id}">[${t.sigla}] ${t.nome} (${t.dt_lancamento}) — ${t.total_episodios}/${t.max_episodios} eps</option>`
+  ).join('');
+
+  atualizarQuotaTemporadaForm();
+
+  container.innerHTML = STATE.temporadas.map(t => {
+    const eps = STATE.episodios.filter(e => Number(e.temporada_id) === Number(t.id));
+    return `
+      <article class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <h3 style="margin:0">[${t.sigla}] ${t.nome} <small style="color:var(--text-muted);font-family:'JetBrains Mono'">(${t.dt_lancamento})</small></h3>
+            <small style="color:var(--text-muted)">
+              Episódios: <strong style="color:#fff">${t.total_episodios} / ${t.max_episodios}</strong> • Tempo acumulado: <strong class="mono" style="color:#fff">${formatarHoras(t.total_minutos)}</strong>
+            </small>
+          </div>
+          <span class="badge ${t.tipo === 'Spin-off' ? 'spinoff' : 'principal'}">${t.tipo}</span>
+        </div>
+
+        ${eps.length === 0 ? `<p style="color:var(--text-muted);font-size:0.85rem;margin-top:12px">Nenhum episódio registrado nesta temporada.</p>` : `
+          <table>
+            <thead>
+              <tr><th>Ep.</th><th>Título</th><th>Participantes</th><th>Duração</th></tr>
+            </thead>
+            <tbody>
+              ${eps.map(e => {
+                const partsEp = STATE.participacoes.filter(pa => Number(pa.episodio_id) === Number(e.id));
+                const nomes = partsEp.map(pa => {
+                  const nomeEp = pa.nome_na_temporada || pa.personagem_nome;
+                  const st = pa.status_na_sessao || 'Vivo';
+                  return st !== 'Vivo' ? `${nomeEp} (${st})` : nomeEp;
+                }).join(', ') || '—';
+                return `
+                  <tr>
+                    <td class="mono">#${e.numero}</td>
+                    <td>${e.titulo}</td>
+                    <td style="font-size:0.82rem;color:var(--text-muted)">${nomes}</td>
+                    <td class="mono">${formatarHoras(e.duracao_minutos)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `}
+      </article>
+    `;
+  }).join('');
+}
+
+function popularFiltrosRanking() {
+  const selTemp = document.getElementById('rankFiltroTemporada');
+  const selEp = document.getElementById('rankFiltroEpisodio');
+  const tempAtual = selTemp.value || 'TODAS';
+  const epAtual = selEp.value || 'TODOS';
+
+  selTemp.innerHTML = `<option value="TODAS">Todas as Temporadas</option>` +
+    STATE.temporadas.map(t => `<option value="${t.id}">[${t.sigla}] ${t.nome} (${t.dt_lancamento})</option>`).join('');
+
+  if ([...selTemp.options].some(o => o.value === tempAtual)) {
+    selTemp.value = tempAtual;
+  }
+
+  const epsDisponiveis = selTemp.value === 'TODAS'
+    ? STATE.episodios
+    : STATE.episodios.filter(e => String(e.temporada_id) === String(selTemp.value));
+
+  selEp.innerHTML = `<option value="TODOS">Todos os Episódios (${epsDisponiveis.length})</option>` +
+    epsDisponiveis.map(e => `<option value="${e.id}">[${e.temporada_sigla}] Ep. ${e.numero} — ${e.titulo}</option>`).join('');
+
+  if ([...selEp.options].some(o => o.value === epAtual)) {
+    selEp.value = epAtual;
+  } else {
+    selEp.value = 'TODOS';
+  }
+}
+
+function renderRanking() {
+  popularFiltrosRanking();
+
+  const fTemp = document.getElementById('rankFiltroTemporada').value;
+  const fEp = document.getElementById('rankFiltroEpisodio').value;
+  const fFaccao = document.getElementById('rankFiltroFaccao').value;
+  const fStatus = document.getElementById('rankFiltroStatus').value;
+  const busca = (document.getElementById('rankFiltroBusca').value || '').toLowerCase().trim();
+
+  const temFiltroTemporal = fTemp !== 'TODAS' || fEp !== 'TODOS';
+
+  // Filtra as participações conforme temporada e episódio
+  const partsFiltradas = STATE.participacoes.filter(pa => {
+    if (fTemp !== 'TODAS' && String(pa.temporada_id) !== String(fTemp)) return false;
+    if (fEp !== 'TODOS' && String(pa.episodio_id) !== String(fEp)) return false;
+    return true;
+  });
+
+  // Agrupa por personagem
+  const linhasRanking = STATE.personagens.map(p => {
+    const suasParts = partsFiltradas.filter(pa => Number(pa.personagem_id) === Number(p.id));
+
+    // Se houver filtro de temporada ou episódio, só mostra quem participou naquele recorte
+    if (temFiltroTemporal && suasParts.length === 0) return null;
+
+    const minutosNoRecorte = temFiltroTemporal
+      ? suasParts.reduce((acc, pa) => acc + Number(pa.minutos_participados), 0)
+      : Number(p.total_minutos);
+
+    const epsNoRecorte = temFiltroTemporal
+      ? new Set(suasParts.map(pa => Number(pa.episodio_id))).size
+      : Number(p.total_episodios);
+
+    const ultimaPart = suasParts.length > 0 ? suasParts[suasParts.length - 1] : null;
+    const vincTemp = fTemp !== 'TODAS'
+      ? (STATE.personagem_temporada || []).find(pt => Number(pt.personagem_id) === Number(p.id) && String(pt.temporada_id) === String(fTemp))
+      : null;
+
+    let nomeExibicao = p.nome;
+    let aliasInfo = '';
+    if (fTemp !== 'TODAS' && vincTemp?.nome_na_temporada && vincTemp.nome_na_temporada !== p.nome) {
+      nomeExibicao = vincTemp.nome_na_temporada;
+      aliasInfo = ` <span class="alias-tag">${p.nome}</span>`;
+    } else if (fEp !== 'TODOS' && ultimaPart?.nome_na_temporada && ultimaPart.nome_na_temporada !== p.nome) {
+      nomeExibicao = ultimaPart.nome_na_temporada;
+      aliasInfo = ` <span class="alias-tag">${p.nome}</span>`;
+    } else {
+      const idRecente = obterIdentidadeMaisRecente(p);
+      nomeExibicao = idRecente.nomeExibicao;
+      if (idRecente.nomeBase) aliasInfo = ` <span class="alias-tag">${idRecente.nomeBase}</span>`;
+    }
+
+    const faccaoRecorte = ultimaPart ? ultimaPart.lado_na_sessao : (vincTemp ? vincTemp.faccao_na_temporada : p.faccao);
+    const statusRecorte = fEp !== 'TODOS' && ultimaPart
+      ? (ultimaPart.status_na_sessao || 'Vivo')
+      : (vincTemp ? vincTemp.status_na_temporada : p.status_vida);
+
+    return {
+      personagem: p,
+      nomeExibicao,
+      aliasInfo,
+      faccaoRecorte,
+      statusRecorte,
+      epsNoRecorte,
+      minutosNoRecorte
+    };
+  })
+  .filter(Boolean)
+  .filter(item => {
+    const codinomes = obterTodosCodinomes(item.personagem.id).join(' ').toLowerCase();
+    const matchBusca = !busca
+      || item.personagem.nome.toLowerCase().includes(busca)
+      || item.nomeExibicao.toLowerCase().includes(busca)
+      || codinomes.includes(busca)
+      || (item.personagem.jogador || '').toLowerCase().includes(busca);
+    const matchFaccao = fFaccao === 'TODAS' || item.faccaoRecorte === fFaccao;
+    const matchStatus = fStatus === 'TODOS' || item.statusRecorte === fStatus;
+    return matchBusca && matchFaccao && matchStatus;
+  })
+  .sort((a, b) => b.minutosNoRecorte - a.minutosNoRecorte || a.nomeExibicao.localeCompare(b.nomeExibicao));
+
+  const somaMinutosFiltro = linhasRanking.reduce((acc, r) => acc + r.minutosNoRecorte, 0);
+  document.getElementById('rankingResumoPill').innerHTML = `
+    <span>Personagens no recorte: <strong>${linhasRanking.length}</strong></span>
+    <span>•</span>
+    <span>Soma de exposição listada: <strong class="mono">${formatarHoras(somaMinutosFiltro)}</strong></span>
+  `;
+
+  const tbody = document.getElementById('rankingBody');
+  if (linhasRanking.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-muted);text-align:center;padding:18px">Nenhum registro encontrado para os filtros aplicados.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = linhasRanking.map((item, idx) => `
+    <tr>
+      <td class="mono"><strong>#${idx + 1}</strong></td>
+      <td><strong>${item.nomeExibicao}</strong>${item.aliasInfo}</td>
+      <td>${item.personagem.jogador || '—'}</td>
+      <td><span class="badge ${badgeClass(item.faccaoRecorte)}">${item.faccaoRecorte}</span></td>
+      <td><span class="badge ${statusBadgeClass(item.statusRecorte)}">${item.statusRecorte}</span></td>
+      <td class="mono">${item.epsNoRecorte}</td>
+      <td class="mono"><strong>${formatarHoras(item.minutosNoRecorte)}</strong></td>
+    </tr>
+  `).join('');
+}
+
+function renderTudo() {
+  renderStats();
+  renderPersonagens();
+  renderTemporadas();
+  renderRanking();
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const alvo = btn.dataset.tab;
+    ['personagens', 'temporadas', 'ranking'].forEach(id => {
+      document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== alvo);
+    });
+  });
+});
+
+document.getElementById('filtroNomePersonagem').addEventListener('input', renderPersonagens);
+document.getElementById('filtroFaccaoPersonagem').addEventListener('change', renderPersonagens);
+document.getElementById('filtroStatusPersonagem').addEventListener('change', renderPersonagens);
+document.getElementById('epTemporadaSelect').addEventListener('change', atualizarQuotaTemporadaForm);
+
+// Eventos dos filtros do Ranking Geral
+document.getElementById('rankFiltroTemporada').addEventListener('change', () => {
+  document.getElementById('rankFiltroEpisodio').value = 'TODOS';
+  renderRanking();
+});
+document.getElementById('rankFiltroEpisodio').addEventListener('change', renderRanking);
+document.getElementById('rankFiltroFaccao').addEventListener('change', renderRanking);
+document.getElementById('rankFiltroStatus').addEventListener('change', renderRanking);
+document.getElementById('rankFiltroBusca').addEventListener('input', renderRanking);
+document.getElementById('btnLimparFiltrosRanking').addEventListener('click', () => {
+  document.getElementById('rankFiltroTemporada').value = 'TODAS';
+  document.getElementById('rankFiltroEpisodio').value = 'TODOS';
+  document.getElementById('rankFiltroFaccao').value = 'TODAS';
+  document.getElementById('rankFiltroStatus').value = 'TODOS';
+  document.getElementById('rankFiltroBusca').value = '';
+  renderRanking();
+});
+
+document.getElementById('btnAddPart').addEventListener('click', () => {
+  if (STATE.personagens.length === 0) {
+    alert('Cadastre pelo menos um personagem na aba "Personagens & Horas" primeiro.');
+    return;
+  }
+
+  const tempId = Number(document.getElementById('epTemporadaSelect').value);
+  const pDefault = STATE.personagens[0];
+  const vincDefault = (STATE.personagem_temporada || []).find(
+    pt => Number(pt.personagem_id) === Number(pDefault.id) && Number(pt.temporada_id) === tempId
+  );
+
+  const faccaoInicial = vincDefault ? vincDefault.faccao_na_temporada : pDefault.faccao;
+  const statusInicial = vincDefault ? vincDefault.status_na_temporada : pDefault.status_vida;
+  const aliasInicial = vincDefault?.nome_na_temporada || '';
+  const duracaoPadrao = Number(document.getElementById('epDuracao').value) || 240;
+
+  const row = document.createElement('div');
+  row.className = 'part-row';
+  row.innerHTML = `
+    <div class="part-row-top">
+      <select class="p-id" title="Personagem">
+        ${STATE.personagens.map(p => `<option value="${p.id}" data-faccao="${p.faccao}" data-status="${p.status_vida}">${p.nome}</option>`).join('')}
+      </select>
+      <input type="number" class="p-min" min="1" value="${duracaoPadrao}" title="Minutos participados" placeholder="Min">
+      <button type="button" class="btn-mini" onclick="this.closest('.part-row').remove()" title="Remover">✕</button>
+    </div>
+    <div class="part-row-mid">
+      <select class="p-faccao" title="Facção na sessão">
+        <option value="Ordo Realitas" ${faccaoInicial === 'Ordo Realitas' ? 'selected' : ''}>Ordo Realitas</option>
+        <option value="Escriptas" ${faccaoInicial === 'Escriptas' ? 'selected' : ''}>Escriptas</option>
+        <option value="Neutro / Outros" ${faccaoInicial === 'Neutro / Outros' ? 'selected' : ''}>Neutro / Outros</option>
+      </select>
+      <select class="p-status" title="Status de vida neste episódio">
+        <option value="Vivo" ${statusInicial === 'Vivo' ? 'selected' : ''}>Vivo</option>
+        <option value="Morto" ${statusInicial === 'Morto' ? 'selected' : ''}>Morto</option>
+        <option value="Desaparecido" ${statusInicial === 'Desaparecido' ? 'selected' : ''}>Desaparecido</option>
+        <option value="Desconhecido" ${statusInicial === 'Desconhecido' ? 'selected' : ''}>Desconhecido</option>
+      </select>
+    </div>
+    <input type="text" class="p-alias" value="${aliasInicial}" placeholder="Codinome / Nome nesta temporada (opcional, ex: Kaiser)">
+  `;
+
+  const selPersonagem = row.querySelector('.p-id');
+  selPersonagem.addEventListener('change', () => {
+    const pId = Number(selPersonagem.value);
+    const tId = Number(document.getElementById('epTemporadaSelect').value);
+    const vinc = (STATE.personagem_temporada || []).find(
+      pt => Number(pt.personagem_id) === pId && Number(pt.temporada_id) === tId
+    );
+    const opt = selPersonagem.selectedOptions[0];
+    row.querySelector('.p-faccao').value = vinc ? vinc.faccao_na_temporada : (opt?.dataset.faccao || 'Ordo Realitas');
+    row.querySelector('.p-status').value = vinc ? vinc.status_na_temporada : (opt?.dataset.status || 'Vivo');
+    row.querySelector('.p-alias').value = vinc?.nome_na_temporada || '';
+  });
+
+  document.getElementById('participantesContainer').appendChild(row);
+});
+
+async function postJson(action, payload) {
+  const res = await fetch(`api.php?action=${action}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.erro || 'Falha ao salvar registro.');
+  return data;
+}
+
+document.getElementById('formPersonagem').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await postJson('add_personagem', Object.fromEntries(new FormData(e.target)));
+    e.target.reset();
+    await carregarDados();
+  } catch (err) { mostrarErro(err.message); }
+});
+
+document.getElementById('formTemporada').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await postJson('add_temporada', Object.fromEntries(new FormData(e.target)));
+    e.target.reset();
+    await carregarDados();
+  } catch (err) { mostrarErro(err.message); }
+});
+
+document.getElementById('formEpisodio').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const payload = Object.fromEntries(new FormData(e.target));
+    payload.participantes = Array.from(document.querySelectorAll('#participantesContainer .part-row')).map(row => ({
+      personagem_id: row.querySelector('.p-id').value,
+      minutos_participados: row.querySelector('.p-min').value,
+      faccao_na_temporada: row.querySelector('.p-faccao').value,
+      status_na_temporada: row.querySelector('.p-status').value,
+      nome_na_temporada: row.querySelector('.p-alias').value
+    }));
+    await postJson('add_episodio', payload);
+    e.target.reset();
+    document.getElementById('participantesContainer').innerHTML = '';
+    await carregarDados();
+  } catch (err) { mostrarErro(err.message); }
+});
+
+carregarDados();
+</script>
+</body>
+</html>

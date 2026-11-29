@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C.R.I.S. — Terminal CRUD | Edição de Registros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Open+Sans:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #000000;
+    --surface-dark: #0a0809;
+    --surface-card: rgba(18, 12, 13, 0.84);
+    --red-deep: #371211;
+    --red-dark: #7d1416;
+    --red-mid: #c0191f;
+    --red-vivid: #df2531;
+    --red-bright: #e51e1b;
+    --red-glass-45: rgba(223, 37, 49, 0.45);
+    --red-glass-65: rgba(223, 37, 49, 0.65);
+    --text-white: #ffffff;
+    --text-muted: #a19da3;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-red: rgba(223, 37, 49, 0.42);
+    --ordo: #38bdf8;
+    --escriptas: #df2531;
+    --neutro: #c084fc;
+    --ok: #22c55e;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-void);
+    color: var(--text-white);
+    line-height: 1.55;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .ambient-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 18% 22%, rgba(125, 20, 22, 0.48) 0%, transparent 48%),
+      radial-gradient(circle at 82% 75%, rgba(192, 25, 31, 0.35) 0%, transparent 52%),
+      radial-gradient(circle at 50% 0%, rgba(223, 37, 49, 0.22) 0%, transparent 55%),
+      #000000;
+  }
+
+  .ambient-waves {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.42;
+    background-image:
+      repeating-radial-gradient(circle at 50% -10%, transparent 0, transparent 28px, rgba(223, 37, 49, 0.07) 29px, transparent 30px);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+  }
+
+  .hero-header {
+    position: relative;
+    text-align: center;
+    padding: 36px 20px 28px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: linear-gradient(180deg, rgba(55, 18, 17, 0.35) 0%, rgba(0, 0, 0, 0) 100%);
+  }
+
+  .hero-beam {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 200px;
+    background: radial-gradient(ellipse at top, rgba(223, 37, 49, 0.55) 0%, rgba(125, 20, 22, 0.15) 55%, transparent 75%);
+    filter: blur(18px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 1020px;
+    margin: 0 auto;
+  }
+
+  .top-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: rgba(40, 47, 50, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--text-white);
+    text-decoration: none;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: 0.2s;
+  }
+
+  .back-link:hover {
+    background: var(--red-glass-45);
+    border-color: var(--red-vivid);
+  }
+
+  .hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #e5e5e5;
+  }
+
+  .hero-pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red-vivid);
+    box-shadow: 0 0 10px var(--red-vivid);
+  }
+
+  .hero-title {
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.5rem, 3.6vw, 2.35rem);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: linear-gradient(180deg, #ffffff 30%, #b8b2b5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-title span {
+    background: linear-gradient(180deg, #ff4b55 0%, #df2531 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle {
+    margin: 8px auto 20px;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    max-width: 640px;
+  }
+
+  .main-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(15, 12, 13, 0.85);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(12px);
+  }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: 0;
+    padding: 9px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.73rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn:hover { color: var(--text-white); }
+
+  .tab-btn.active {
+    background: var(--text-white);
+    color: var(--bg-void);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.25);
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 26px auto 60px;
+    padding: 0 20px;
+  }
+
+  .grid-crud {
+    display: grid;
+    grid-template-columns: 1fr 440px;
+    gap: 22px;
+    align-items: start;
+  }
+
+  @media (max-width: 1080px) { .grid-crud { grid-template-columns: 1fr; } }
+
+  .card {
+    background: linear-gradient(180deg, rgba(22, 17, 19, 0.88) 0%, rgba(10, 8, 9, 0.95) 100%);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 22px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+  }
+
+  .card.editing-highlight {
+    border-color: var(--red-vivid);
+    box-shadow: 0 0 28px rgba(223, 37, 49, 0.28);
+  }
+
+  .card h3 {
+    margin: 0 0 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.02rem;
+    letter-spacing: 0.04em;
+  }
+
+  .table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .search-input {
+    max-width: 340px;
+    background: rgba(12, 12, 14, 0.9);
+    color: var(--text-white);
+    border: 1px solid var(--border-subtle);
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--red-vivid);
+  }
+
+  .table-scroll { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 10px 9px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  th {
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  tbody tr:hover { background: rgba(223, 37, 49, 0.07); }
+  tbody tr.row-selected { background: rgba(223, 37, 49, 0.16); }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.81rem;
+  }
+
+  .badge {
+    font-size: 0.67rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .badge.ordo { background: rgba(56, 189, 248, 0.12); color: var(--ordo); border: 1px solid rgba(56, 189, 248, 0.45); }
+  .badge.escriptas { background: var(--red-glass-45); color: #fff; border: 1px solid var(--red-vivid); }
+  .badge.neutro { background: rgba(192, 132, 252, 0.14); color: var(--neutro); border: 1px solid rgba(192, 132, 252, 0.45); }
+  .badge.principal { background: var(--red-glass-45); color: #fff; border: 1px solid var(--red-vivid); }
+  .badge.spinoff { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+  .badge.status-vivo { background: rgba(34, 197, 94, 0.14); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
+  .badge.status-morto { background: rgba(223, 37, 49, 0.25); color: #fca5a5; border: 1px solid var(--red-vivid); }
+  .badge.status-outro { background: rgba(245, 158, 11, 0.14); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+  .actions-cell {
+    display: flex;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .btn-action {
+    background: rgba(40, 47, 50, 0.65);
+    color: var(--text-white);
+    border: 1px solid var(--border-subtle);
+    padding: 5px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+
+  .btn-action.edit:hover {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--ordo);
+    color: var(--ordo);
+  }
+
+  .btn-action.del:hover {
+    background: var(--red-glass-45);
+    border-color: var(--red-vivid);
+    color: #fff;
+  }
+
+  .btn-mini {
+    background: rgba(40, 47, 50, 0.65);
+    color: var(--text-white);
+    border: 1px solid var(--border-subtle);
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.76rem;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+
+  .btn-mini:hover {
+    background: var(--red-glass-45);
+    border-color: var(--red-vivid);
+  }
+
+  form label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 12px 0 5px;
+  }
+
+  input, select {
+    width: 100%;
+    background: rgba(12, 12, 14, 0.9);
+    color: var(--text-white);
+    border: 1px solid var(--border-subtle);
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--red-vivid);
+    box-shadow: 0 0 0 3px rgba(223, 37, 49, 0.2);
+  }
+
+  .ep-part-box {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .ep-part-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .ep-part-header strong {
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .part-row {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .part-row-top {
+    display: grid;
+    grid-template-columns: 1fr 82px auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .part-row-mid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .part-row select, .part-row input {
+    padding: 7px 9px;
+    font-size: 0.82rem;
+  }
+
+  .form-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  button.primary {
+    flex: 1;
+    background: linear-gradient(180deg, var(--red-bright) 0%, var(--red-mid) 100%);
+    color: var(--text-white);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(223, 37, 49, 0.35);
+  }
+
+  button.primary:hover { filter: brightness(1.1); }
+
+  button.secondary {
+    background: rgba(40, 47, 50, 0.65);
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  button.secondary:hover {
+    color: var(--text-white);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  .feedback-box {
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .feedback-box.error {
+    background: var(--red-glass-45);
+    border: 1px solid var(--red-vivid);
+    color: #fff;
+  }
+
+  .feedback-box.success {
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(34, 197, 94, 0.5);
+    color: #86efac;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="ambient-backdrop"></div>
+<div class="ambient-waves"></div>
+
+<header class="hero-header">
+  <div class="hero-beam"></div>
+  <div class="hero-content">
+    <div class="top-actions">
+      <a href="index.html" class="back-link">← Voltar ao Painel C.R.I.S.</a>
+      <div class="hero-pill">
+        <span class="dot"></span>
+        <span>Terminal Administrativo CRUD</span>
+      </div>
+    </div>
+    <h1 class="hero-title"><span>C.R.I.S.</span> // Editor de Base de Dados</h1>
+    <p class="hero-subtitle">
+      Visualize todos os registros do banco MySQL e edite, crie ou exclua qualquer entrada — incluindo elenco e status de vida por episódio.
+    </p>
+
+    <nav class="main-tabs">
+      <button class="tab-btn active" data-entity="personagens">Personagens</button>
+      <button class="tab-btn" data-entity="personagem_temporada">Status por Temporada</button>
+      <button class="tab-btn" data-entity="temporadas">Temporadas</button>
+      <button class="tab-btn" data-entity="episodios">Episódios</button>
+      <button class="tab-btn" data-entity="participacoes">Participações (Horas)</button>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <div id="feedbackBox" class="feedback-box hidden"></div>
+
+  <div class="grid-crud">
+    <section class="card">
+      <div class="table-toolbar">
+        <div>
+          <h3 id="tableTitle">Registros: Personagens</h3>
+          <small id="tableCount" style="color:var(--text-muted)"></small>
+        </div>
+        <input type="text" id="searchInput" class="search-input" placeholder="Buscar na tabela...">
+      </div>
+
+      <div class="table-scroll" id="tableContainer"></div>
+    </section>
+
+    <aside class="card" id="editorCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <h3 id="formTitle">Novo Registro</h3>
+        <span id="editingIdBadge" class="badge escriptas hidden">Editando #</span>
+      </div>
+      <small id="formSubtitle" style="color:var(--text-muted);display:block;margin-bottom:10px">
+        Preencha os campos para inserir ou clique em "Editar" em qualquer linha.
+      </small>
+
+      <form id="crudForm"></form>
+    </aside>
+  </div>
+</div>
+
+<script>
+let STATE = { temporadas: [], episodios: [], personagens: [], personagem_temporada: [], participacoes: [] };
+let ENTIDADE_ATUAL = 'personagens';
+let EDITANDO_ID = null;
+let TERMO_BUSCA = '';
+
+function escAttr(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function formatarHoras(minutos) {
+  const m = Number(minutos) || 0;
+  const h = Math.floor(m / 60);
+  const resto = m % 60;
+  return `${h}h ${String(resto).padStart(2, '0')}m`;
+}
+
+function badgeClass(faccao) {
+  if (faccao === 'Ordo Realitas') return 'ordo';
+  if (faccao === 'Escriptas') return 'escriptas';
+  return 'neutro';
+}
+
+function statusBadgeClass(status) {
+  if (status === 'Vivo') return 'status-vivo';
+  if (status === 'Morto') return 'status-morto';
+  return 'status-outro';
+}
+
+function mostrarFeedback(msg, tipo = 'success') {
+  const box = document.getElementById('feedbackBox');
+  if (!msg) { box.classList.add('hidden'); return; }
+  box.textContent = msg;
+  box.className = `feedback-box ${tipo}`;
+  if (tipo === 'success') {
+    setTimeout(() => box.classList.add('hidden'), 3500);
+  }
+}
+
+async function carregarDados() {
+  try {
+    const res = await fetch(`api.php?action=dashboard&_t=${Date.now()}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.erro || 'Erro ao carregar dados do MySQL.');
+    STATE = data;
+    renderTudo();
+  } catch (err) {
+    mostrarFeedback(err.message, 'error');
+  }
+}
+
+function resetarEdicao() {
+  EDITANDO_ID = null;
+  document.getElementById('editorCard').classList.remove('editing-highlight');
+  document.getElementById('editingIdBadge').classList.add('hidden');
+  renderForm();
+  renderTabela();
+}
+
+function iniciarEdicao(id) {
+  EDITANDO_ID = Number(id);
+  document.getElementById('editorCard').classList.add('editing-highlight');
+  const badge = document.getElementById('editingIdBadge');
+  badge.textContent = `Editando ID #${EDITANDO_ID}`;
+  badge.classList.remove('hidden');
+  renderForm();
+  renderTabela();
+  document.getElementById('editorCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+async function excluirRegistro(id) {
+  const mapDelete = {
+    personagens: 'delete_personagem',
+    personagem_temporada: 'delete_personagem_temporada',
+    temporadas: 'delete_temporada',
+    episodios: 'delete_episodio',
+    participacoes: 'delete_participacao'
+  };
+
+  if (!confirm(`Tem certeza que deseja excluir o registro #${id}?`)) return;
+
+  try {
+    const res = await fetch(`api.php?action=${mapDelete[ENTIDADE_ATUAL]}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.erro || 'Erro ao excluir.');
+    if (EDITANDO_ID === Number(id)) EDITANDO_ID = null;
+    mostrarFeedback(`Registro #${id} excluído com sucesso.`);
+    await carregarDados();
+  } catch (err) {
+    mostrarFeedback(err.message, 'error');
+  }
+}
+
+function criarLinhaParticipanteEpisodio(dados = {}) {
+  if (STATE.personagens.length === 0) return null;
+
+  const tempIdAtual = Number(document.getElementById('epTempSelect')?.value || STATE.temporadas[0]?.id || 0);
+  const duracaoPadrao = Number(document.getElementById('epDuracaoInput')?.value || 240);
+
+  const pSelecionadoId = Number(dados.personagem_id || STATE.personagens[0].id);
+  const pObj = STATE.personagens.find(p => Number(p.id) === pSelecionadoId) || STATE.personagens[0];
+  const vincTemp = (STATE.personagem_temporada || []).find(
+    pt => Number(pt.personagem_id) === pSelecionadoId && Number(pt.temporada_id) === tempIdAtual
+  );
+
+  const minutos = dados.minutos_participados ?? duracaoPadrao;
+  const faccao = dados.faccao_na_temporada || vincTemp?.faccao_na_temporada || pObj.faccao;
+  const status = dados.status_na_temporada || vincTemp?.status_na_temporada || pObj.status_vida;
+  const obs = dados.observacao || '';
+
+  const row = document.createElement('div');
+  row.className = 'part-row';
+  row.innerHTML = `
+    <div class="part-row-top">
+      <select class="p-id" title="Personagem">
+        ${STATE.personagens.map(p => `
+          <option value="${p.id}" data-faccao="${escAttr(p.faccao)}" data-status="${escAttr(p.status_vida)}" ${Number(p.id) === pSelecionadoId ? 'selected' : ''}>
+            ${escAttr(p.nome)}
+          </option>
+        `).join('')}
+      </select>
+      <input type="number" class="p-min" min="1" value="${escAttr(minutos)}" title="Minutos participados" placeholder="Min">
+      <button type="button" class="btn-mini" onclick="this.closest('.part-row').remove()" title="Remover participante">✕</button>
+    </div>
+    <div class="part-row-mid">
+      <select class="p-faccao" title="Facção na sessão">
+        <option value="Ordo Realitas" ${faccao === 'Ordo Realitas' ? 'selected' : ''}>Ordo Realitas</option>
+        <option value="Escriptas" ${faccao === 'Escriptas' ? 'selected' : ''}>Escriptas</option>
+        <option value="Neutro / Outros" ${faccao === 'Neutro / Outros' ? 'selected' : ''}>Neutro / Outros</option>
+      </select>
+      <select class="p-status" title="Status de vida neste episódio">
+        <option value="Vivo" ${status === 'Vivo' ? 'selected' : ''}>Vivo</option>
+        <option value="Morto" ${status === 'Morto' ? 'selected' : ''}>Morto</option>
+        <option value="Desaparecido" ${status === 'Desaparecido' ? 'selected' : ''}>Desaparecido</option>
+        <option value="Desconhecido" ${status === 'Desconhecido' ? 'selected' : ''}>Desconhecido</option>
+      </select>
+    </div>
+    <input type="text" class="p-obs" value="${escAttr(obs)}" placeholder="Observação na sessão (opcional)">
+  `;
+
+  const selPersonagem = row.querySelector('.p-id');
+  selPersonagem.addEventListener('change', () => {
+    const novoPId = Number(selPersonagem.value);
+    const tId = Number(document.getElementById('epTempSelect')?.value || 0);
+    const vinc = (STATE.personagem_temporada || []).find(
+      pt => Number(pt.personagem_id) === novoPId && Number(pt.temporada_id) === tId
+    );
+    const opt = selPersonagem.selectedOptions[0];
+    row.querySelector('.p-faccao').value = vinc ? vinc.faccao_na_temporada : (opt?.dataset.faccao || 'Ordo Realitas');
+    row.querySelector('.p-status').value = vinc ? vinc.status_na_temporada : (opt?.dataset.status || 'Vivo');
+  });
+
+  return row;
+}
+
+window.adicionarLinhaParticipanteEp = () => {
+  const container = document.getElementById('epPartRowsContainer');
+  if (!container) return;
+  const row = criarLinhaParticipanteEpisodio();
+  if (row) container.appendChild(row);
+};
+
+function renderTabela() {
+  const container = document.getElementById('tableContainer');
+  const titleEl = document.getElementById('tableTitle');
+  const countEl = document.getElementById('tableCount');
+  const q = TERMO_BUSCA.toLowerCase().trim();
+
+  if (ENTIDADE_ATUAL === 'personagens') {
+    titleEl.textContent = 'Registros: Personagens';
+    const lista = STATE.personagens.filter(p =>
+      !q ||
+      p.nome.toLowerCase().includes(q) ||
+      (p.jogador || '').toLowerCase().includes(q) ||
+      p.faccao.toLowerCase().includes(q) ||
+      p.status_vida.toLowerCase().includes(q)
+    );
+    countEl.textContent = `${lista.length} personagem(ns) exibido(s)`;
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Personagem</th><th>Jogador</th><th>Facção Atual</th><th>Condição Atual</th><th>Horas</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+          ${lista.map(p => `
+            <tr class="${EDITANDO_ID === Number(p.id) ? 'row-selected' : ''}">
+              <td class="mono">#${p.id}</td>
+              <td><strong>${p.nome}</strong></td>
+              <td>${p.jogador || '—'}</td>
+              <td><span class="badge ${badgeClass(p.faccao)}">${p.faccao}</span></td>
+              <td><span class="badge ${statusBadgeClass(p.status_vida)}">${p.status_vida}</span></td>
+              <td class="mono">${formatarHoras(p.total_minutos)}</td>
+              <td class="actions-cell">
+                <button type="button" class="btn-action edit" onclick="iniciarEdicao(${p.id})">Editar</button>
+                <button type="button" class="btn-action del" onclick="excluirRegistro(${p.id})">Excluir</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+    return;
+  }
+
+  if (ENTIDADE_ATUAL === 'personagem_temporada') {
+    titleEl.textContent = 'Registros: Facção & Condição por Temporada';
+    const lista = (STATE.personagem_temporada || []).filter(pt =>
+      !q ||
+      pt.personagem_nome.toLowerCase().includes(q) ||
+      pt.temporada_sigla.toLowerCase().includes(q) ||
+      pt.temporada_nome.toLowerCase().includes(q) ||
+      pt.faccao_na_temporada.toLowerCase().includes(q) ||
+      pt.status_na_temporada.toLowerCase().includes(q)
+    );
+    countEl.textContent = `${lista.length} vínculo(s) de temporada exibido(s)`;
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Personagem</th><th>Temporada</th><th>Facção na Temp.</th><th>Condição na Temp.</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+          ${lista.map(pt => `
+            <tr class="${EDITANDO_ID === Number(pt.id) ? 'row-selected' : ''}">
+              <td class="mono">#${pt.id}</td>
+              <td><strong>${pt.personagem_nome}</strong></td>
+              <td><strong>[${pt.temporada_sigla}]</strong> ${pt.temporada_nome} <small class="mono" style="color:var(--text-muted)">(${pt.temporada_ano})</small></td>
+              <td><span class="badge ${badgeClass(pt.faccao_na_temporada)}">${pt.faccao_na_temporada}</span></td>
+              <td><span class="badge ${statusBadgeClass(pt.status_na_temporada)}">${pt.status_na_temporada}</span></td>
+              <td class="actions-cell">
+                <button type="button" class="btn-action edit" onclick="iniciarEdicao(${pt.id})">Editar</button>
+                <button type="button" class="btn-action del" onclick="excluirRegistro(${pt.id})">Excluir</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+    return;
+  }
+
+  if (ENTIDADE_ATUAL === 'temporadas') {
+    titleEl.textContent = 'Registros: Temporadas';
+    const lista = STATE.temporadas.filter(t =>
+      !q ||
+      t.nome.toLowerCase().includes(q) ||
+      t.sigla.toLowerCase().includes(q) ||
+      String(t.dt_lancamento).includes(q) ||
+      t.tipo.toLowerCase().includes(q)
+    );
+    countEl.textContent = `${lista.length} temporada(s) exibida(s)`;
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Sigla</th><th>Nome</th><th>Ano</th><th>Tipo</th><th>Episódios</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+          ${lista.map(t => `
+            <tr class="${EDITANDO_ID === Number(t.id) ? 'row-selected' : ''}">
+              <td class="mono">#${t.id}</td>
+              <td><strong>${t.sigla}</strong></td>
+              <td>${t.nome}</td>
+              <td class="mono">${t.dt_lancamento}</td>
+              <td><span class="badge ${t.tipo === 'Spin-off' ? 'spinoff' : 'principal'}">${t.tipo}</span></td>
+              <td class="mono">${t.total_episodios} / ${t.max_episodios}</td>
+              <td class="actions-cell">
+                <button type="button" class="btn-action edit" onclick="iniciarEdicao(${t.id})">Editar</button>
+                <button type="button" class="btn-action del" onclick="excluirRegistro(${t.id})">Excluir</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+    return;
+  }
+
+  if (ENTIDADE_ATUAL === 'episodios') {
+    titleEl.textContent = 'Registros: Episódios';
+    const lista = STATE.episodios.filter(e =>
+      !q ||
+      e.titulo.toLowerCase().includes(q) ||
+      e.temporada_sigla.toLowerCase().includes(q) ||
+      String(e.numero).includes(q)
+    );
+    countEl.textContent = `${lista.length} episódio(s) exibido(s)`;
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Temporada</th><th>Ep.</th><th>Título</th><th>Elenco</th><th>Duração</th><th>Exibição</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+          ${lista.map(e => {
+            const qtdElenco = STATE.participacoes.filter(pa => Number(pa.episodio_id) === Number(e.id)).length;
+            return `
+              <tr class="${EDITANDO_ID === Number(e.id) ? 'row-selected' : ''}">
+                <td class="mono">#${e.id}</td>
+                <td><strong>${e.temporada_sigla}</strong></td>
+                <td class="mono">#${e.numero}</td>
+                <td>${e.titulo}</td>
+                <td class="mono">${qtdElenco} pers.</td>
+                <td class="mono">${e.duracao_minutos}m (${formatarHoras(e.duracao_minutos)})</td>
+                <td class="mono">${e.data_exibicao || '—'}</td>
+                <td class="actions-cell">
+                  <button type="button" class="btn-action edit" onclick="iniciarEdicao(${e.id})">Editar</button>
+                  <button type="button" class="btn-action del" onclick="excluirRegistro(${e.id})">Excluir</button>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>`;
+    return;
+  }
+
+  if (ENTIDADE_ATUAL === 'participacoes') {
+    titleEl.textContent = 'Registros: Participações (Horas por Episódio)';
+    const lista = STATE.participacoes.filter(pa =>
+      !q ||
+      pa.personagem_nome.toLowerCase().includes(q) ||
+      pa.temporada_sigla.toLowerCase().includes(q) ||
+      pa.ep_titulo.toLowerCase().includes(q) ||
+      pa.lado_na_sessao.toLowerCase().includes(q)
+    );
+    countEl.textContent = `${lista.length} participação(ões) exibida(s)`;
+
+    container.innerHTML = `
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Personagem</th><th>Temporada / Ep.</th><th>Facção</th><th>Status no Ep.</th><th>Minutos</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+          ${lista.map(pa => {
+            const st = pa.status_na_sessao || 'Vivo';
+            return `
+              <tr class="${EDITANDO_ID === Number(pa.id) ? 'row-selected' : ''}">
+                <td class="mono">#${pa.id}</td>
+                <td><strong>${pa.personagem_nome}</strong></td>
+                <td><strong>${pa.temporada_sigla}</strong> • Ep. ${pa.ep_numero} (${pa.ep_titulo})</td>
+                <td><span class="badge ${badgeClass(pa.lado_na_sessao)}">${pa.lado_na_sessao}</span></td>
+                <td><span class="badge ${statusBadgeClass(st)}">${st}</span></td>
+                <td class="mono">${pa.minutos_participados}m (${formatarHoras(pa.minutos_participados)})</td>
+                <td class="actions-cell">
+                  <button type="button" class="btn-action edit" onclick="iniciarEdicao(${pa.id})">Editar</button>
+                  <button type="button" class="btn-action del" onclick="excluirRegistro(${pa.id})">Excluir</button>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>`;
+  }
+}
+
+function renderForm() {
+  const form = document.getElementById('crudForm');
+  const title = document.getElementById('formTitle');
+  const isEdit = EDITANDO_ID !== null;
+
+  title.textContent = isEdit ? `Atualizar Registro #${EDITANDO_ID}` : 'Novo Registro';
+
+  const botoesHtml = `
+    <div class="form-buttons">
+      <button type="submit" class="primary">${isEdit ? 'Salvar Alterações' : 'Inserir Registro'}</button>
+      ${isEdit ? '<button type="button" class="secondary" onclick="resetarEdicao()">Cancelar</button>' : ''}
+    </div>
+  `;
+
+  if (ENTIDADE_ATUAL === 'personagens') {
+    const item = isEdit ? STATE.personagens.find(p => Number(p.id) === EDITANDO_ID) : null;
+    form.innerHTML = `
+      <label>Nome do Personagem *</label>
+      <input type="text" name="nome" required value="${escAttr(item ? item.nome : '')}">
+
+      <label>Jogador(a)</label>
+      <input type="text" name="jogador" value="${escAttr(item && item.jogador ? item.jogador : '')}">
+
+      <label>Facção / Lado Atual *</label>
+      <select name="faccao">
+        <option value="Ordo Realitas" ${item && item.faccao === 'Ordo Realitas' ? 'selected' : ''}>Ordo Realitas</option>
+        <option value="Escriptas" ${item && item.faccao === 'Escriptas' ? 'selected' : ''}>Escriptas</option>
+        <option value="Neutro / Outros" ${item && item.faccao === 'Neutro / Outros' ? 'selected' : ''}>Neutro / Outros</option>
+      </select>
+
+      <label>Condição de Vida Atual *</label>
+      <select name="status_vida">
+        <option value="Vivo" ${item && item.status_vida === 'Vivo' ? 'selected' : ''}>Vivo</option>
+        <option value="Morto" ${item && item.status_vida === 'Morto' ? 'selected' : ''}>Morto</option>
+        <option value="Desaparecido" ${item && item.status_vida === 'Desaparecido' ? 'selected' : ''}>Desaparecido</option>
+        <option value="Desconhecido" ${item && item.status_vida === 'Desconhecido' ? 'selected' : ''}>Desconhecido</option>
+      </select>
+      ${botoesHtml}
+    `;
+    return;
+  }
+
+  if (ENTIDADE_ATUAL === 'personagem_temporada') {
+    const item = isEdit ? (STATE.personagem_temporada || []).find(pt => Number(pt.id) === EDITANDO_ID) : null;
+    form.innerHTML = `
+      <label>Personagem *</label>
+      <select name="personagem_id" required>
+        ${STATE.personagens.map(p => `
+          <option value="${p.id}" ${item && Number(item.personagem_id) === Number(p.id) ? 'selected' : ''}>
+            ${escAttr(p.nome)} (${escAttr(p.jogador || 'NPC')})
+          </option>
+        `).join('')}
+      </select>
+
+      <label>Temporada *</label>
+      <select name="temporada_id" required>
+        ${STATE.temporadas.map(t => `
+          <option value="${t.id}" ${item && Number(item.temporada_id) === Number(t.id) ? 'selected' : ''}>
+            [${escAttr(t.sigla)}] ${escAttr(t.nome)} (${escAttr(t.dt_lancamento)})
+          </option>
+        `).join('')}
+      </select>
+
+      <label>Facção nesta Temporada *</label>
+      <select name="faccao_na_temporada">
+        <option value="Ordo Realitas" ${item && item.faccao_na_temporada === 'Ordo Realitas' ? 'selected' : ''}>Ordo Realitas</option>
+        <option value="Escriptas" ${item && item.faccao_na_temporada === 'Escriptas' ? 'selected' : ''}>Escriptas</option>
+        <option value="Neutro / Outros" ${item && item.faccao_na_temporada === 'Neutro / Outros' ? 'selected' : ''}>Neutro / Outros</option>
+      </select>
+
+      <label>Condição de Vida nesta Temporada *</label>
+      <select name="status_na_temporada">
+        <option value="Vivo" ${!item || item.status_na_temporada === 'Vivo' ? 'selected' : ''}>Vivo</option>
+        <option value="Morto" ${item && item.status_na_temporada === 'Morto' ? 'selected' : ''}>Morto</option>
+        <option value="Desaparecido" ${item && item.status_na_temporada === 'Desaparecido' ? 'selected' : ''}>Desaparecido</option>
+        <option value="Desconhecido" ${item && item.status_na_temporada === 'Desconhecido' ? 'selected' : ''}>Desconhecido</option>
+      </select>
+      ${botoesHtml}
+    `;
+    return;
+  }
+
+  if (ENTIDADE_ATUAL === 'temporadas') {
+    const item = isEdit ? STATE.temporadas.find(t => Number(t.id) === EDITANDO_ID) : null;
+    form.innerHTML = `
+      <label>Nome da Temporada *</label>
+      <input type="text" name="nome" required value="${escAttr(item ? item.nome : '')}">
+
+      <label>Sigla *</label>
+      <input type="text" name="sigla" required maxlength="20" value="${escAttr(item ? item.sigla : '')}">
+
+      <label>Ano de Lançamento *</label>
+      <input type="text" name="dt_lancamento" required maxlength="4" pattern="\\d{4}" value="${escAttr(item ? item.dt_lancamento : '')}">
+
+      <label>Tipo de Campanha *</label>
+      <select name="tipo">
+        <option value="Principal" ${item && item.tipo === 'Principal' ? 'selected' : ''}>Linhagem Principal</option>
+        <option value="Spin-off" ${item && item.tipo === 'Spin-off' ? 'selected' : ''}>Spin-off</option>
+      </select>
+
+      <label>Máximo de Episódios *</label>
+      <input type="number" name="max_episodios" required min="1" value="${escAttr(item ? item.max_episodios : 8)}">
+      ${botoesHtml}
+    `;
+    return;
+  }
+
+  if (ENTIDADE_ATUAL === 'episodios') {
+    const item = isEdit ? STATE.episodios.find(e => Number(e.id) === EDITANDO_ID) : null;
+    const partsDoEpisodio = isEdit
+      ? STATE.participacoes.filter(pa => Number(pa.episodio_id) === EDITANDO_ID)
+      : [];
+
+    form.innerHTML = `
+      <label>Temporada *</label>
+      <select name="temporada_id" id="epTempSelect" required>
+        ${STATE.temporadas.map(t => `
+          <option value="${t.id}" ${item && Number(item.temporada_id) === Number(t.id) ? 'selected' : ''}>
+            [${escAttr(t.sigla)}] ${escAttr(t.nome)} (${escAttr(t.dt_lancamento)})
+          </option>
+        `).join('')}
+      </select>
+
+      <label>Número do Episódio *</label>
+      <input type="number" name="numero" required min="1" value="${escAttr(item ? item.numero : 1)}">
+
+      <label>Título do Episódio *</label>
+      <input type="text" name="titulo" required value="${escAttr(item ? item.titulo : '')}">
+
+      <label>Duração Total (em minutos) *</label>
+      <input type="number" name="duracao_minutos" id="epDuracaoInput" required min="1" value="${escAttr(item ? item.duracao_minutos : 240)}">
+
+      <label>Data de Exibição</label>
+      <input type="date" name="data_exibicao" value="${escAttr(item && item.data_exibicao ? item.data_exibicao : '')}">
+
+      <div class="ep-part-box">
+        <div class="ep-part-header">
+          <strong>Participações &amp; Status no Episódio</strong>
+          <button type="button" class="btn-mini" onclick="adicionarLinhaParticipanteEp()">+ Adicionar</button>
+        </div>
+        <div id="epPartRowsContainer"></div>
+      </div>
+
+      ${botoesHtml}
+    `;
+
+    const rowsContainer = document.getElementById('epPartRowsContainer');
+    partsDoEpisodio.forEach(pa => {
+      const row = criarLinhaParticipanteEpisodio({
+        personagem_id: pa.personagem_id,
+        minutos_participados: pa.minutos_participados,
+        faccao_na_temporada: pa.lado_na_sessao,
+        status_na_temporada: pa.status_na_sessao || 'Vivo',
+        observacao: pa.observacao || ''
+      });
+      if (row) rowsContainer.appendChild(row);
+    });
+    return;
+  }
+
+  if (ENTIDADE_ATUAL === 'participacoes') {
+    const item = isEdit ? STATE.participacoes.find(pa => Number(pa.id) === EDITANDO_ID) : null;
+    const stAtual = item ? (item.status_na_sessao || 'Vivo') : 'Vivo';
+    form.innerHTML = `
+      <label>Personagem *</label>
+      <select name="personagem_id" required>
+        ${STATE.personagens.map(p => `
+          <option value="${p.id}" ${item && Number(item.personagem_id) === Number(p.id) ? 'selected' : ''}>
+            ${escAttr(p.nome)} (${escAttr(p.faccao)})
+          </option>
+        `).join('')}
+      </select>
+
+      <label>Episódio *</label>
+      <select name="episodio_id" required>
+        ${STATE.episodios.map(e => `
+          <option value="${e.id}" ${item && Number(item.episodio_id) === Number(e.id) ? 'selected' : ''}>
+            [${escAttr(e.temporada_sigla)}] Ep. ${e.numero} — ${escAttr(e.titulo)} (${e.duracao_minutos}m)
+          </option>
+        `).join('')}
+      </select>
+
+      <label>Facção / Lado na Sessão *</label>
+      <select name="lado_na_sessao">
+        <option value="Ordo Realitas" ${item && item.lado_na_sessao === 'Ordo Realitas' ? 'selected' : ''}>Ordo Realitas</option>
+        <option value="Escriptas" ${item && item.lado_na_sessao === 'Escriptas' ? 'selected' : ''}>Escriptas</option>
+        <option value="Neutro / Outros" ${item && item.lado_na_sessao === 'Neutro / Outros' ? 'selected' : ''}>Neutro / Outros</option>
+      </select>
+
+      <label>Status de Vida neste Episódio *</label>
+      <select name="status_na_sessao">
+        <option value="Vivo" ${stAtual === 'Vivo' ? 'selected' : ''}>Vivo</option>
+        <option value="Morto" ${stAtual === 'Morto' ? 'selected' : ''}>Morto</option>
+        <option value="Desaparecido" ${stAtual === 'Desaparecido' ? 'selected' : ''}>Desaparecido</option>
+        <option value="Desconhecido" ${stAtual === 'Desconhecido' ? 'selected' : ''}>Desconhecido</option>
+      </select>
+
+      <label>Minutos Participados *</label>
+      <input type="number" name="minutos_participados" required min="1" value="${escAttr(item ? item.minutos_participados : 240)}">
+
+      <label>Observação (opcional)</label>
+      <input type="text" name="observacao" value="${escAttr(item && item.observacao ? item.observacao : '')}">
+      ${botoesHtml}
+    `;
+  }
+}
+
+function renderTudo() {
+  renderTabela();
+  renderForm();
+}
+
+document.getElementById('crudForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const payload = Object.fromEntries(new FormData(e.target));
+  if (EDITANDO_ID !== null) payload.id = EDITANDO_ID;
+
+  if (ENTIDADE_ATUAL === 'episodios') {
+    payload.participantes = Array.from(document.querySelectorAll('#epPartRowsContainer .part-row')).map(row => ({
+      personagem_id: row.querySelector('.p-id').value,
+      minutos_participados: row.querySelector('.p-min').value,
+      faccao_na_temporada: row.querySelector('.p-faccao').value,
+      status_na_temporada: row.querySelector('.p-status').value,
+      observacao: row.querySelector('.p-obs').value
+    }));
+  }
+
+  const actionMap = {
+    personagens: EDITANDO_ID !== null ? 'update_personagem' : 'add_personagem',
+    personagem_temporada: 'save_personagem_temporada',
+    temporadas: EDITANDO_ID !== null ? 'update_temporada' : 'add_temporada',
+    episodios: EDITANDO_ID !== null ? 'update_episodio' : 'add_episodio',
+    participacoes: EDITANDO_ID !== null ? 'update_participacao' : 'add_participacao'
+  };
+
+  try {
+    const res = await fetch(`api.php?action=${actionMap[ENTIDADE_ATUAL]}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.erro || 'Erro ao salvar registro.');
+
+    mostrarFeedback(EDITANDO_ID !== null ? `Registro #${EDITANDO_ID} atualizado com sucesso.` : 'Registro salvo com sucesso.');
+    EDITANDO_ID = null;
+    document.getElementById('editorCard').classList.remove('editing-highlight');
+    document.getElementById('editingIdBadge').classList.add('hidden');
+    await carregarDados();
+  } catch (err) {
+    mostrarFeedback(err.message, 'error');
+  }
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ENTIDADE_ATUAL = btn.dataset.entity;
+    EDITANDO_ID = null;
+    TERMO_BUSCA = '';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('editorCard').classList.remove('editing-highlight');
+    document.getElementById('editingIdBadge').classList.add('hidden');
+    renderTudo();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  TERMO_BUSCA = e.target.value;
+  renderTabela();
+});
+
+carregarDados();
+</script>
+</body>
+</html>
