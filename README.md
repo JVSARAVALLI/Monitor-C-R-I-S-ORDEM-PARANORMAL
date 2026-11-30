@@ -8,7 +8,8 @@
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 
 > **Projeto Full-Stack & Modelagem de Banco de Dados Relacional**  
-> Desenvolvido por **João Vitor do Nascimento Saravalli**
+> Desenvolvido por **João Vitor do Nascimento Saravalli**  
+> 📚 **Fonte Oficial dos Dados e Estatísticas:** [Ordem Paranormal Wiki (Fandom)](https://ordemparanormal.fandom.com/wiki/Ordem_Paranormal_Wiki)
 
 ---
 
@@ -16,10 +17,12 @@
 
 O **Monitor C.R.I.S. – Ordem Paranormal** é uma plataforma web full-stack inspirada no sistema **C.R.I.S.** de *Ordem Paranormal*, composta por um **dashboard analítico interativo** e um **terminal administrativo CRUD**. O sistema foi projetado para rastrear e consolidar o tempo de tela (horas acumuladas por sessão), a evolução de identidade (codinomes por temporada), facções e o status cronológico episódio a episódio dos personagens ao longo das campanhas.
 
+Todos os dados catalogados no banco de dados — incluindo duração das sessões, participações por episódio, codinomes, afiliações e status de vida — são extraídos e referenciados diretamente a partir da **[Ordem Paranormal Wiki](https://ordemparanormal.fandom.com/wiki/Ordem_Paranormal_Wiki)**.
+
 A arquitetura une um banco de dados relacional em **MySQL**, uma **API REST própria em PHP com PDO** e uma interface responsiva em **JavaScript, HTML5 e CSS3**.
 
 > ⚠️ **Nota sobre Execução e Dados de Demonstração:**  
-> O banco de dados relacional (**MySQL**) e a API back-end (**PHP**) foram estruturados para rodar em ambiente local (`localhost` via XAMPP/WAMP/MySQL Workbench). Para visualização estática ou demonstrações sem servidor PHP/MySQL ativo, a interface pode operar com **dados fixos (mock/fallback) diretamente no código**, preservando a exibição dos rankings, filtros e indicadores visuais.
+> O banco de dados relacional (**MySQL**) e a API back-end (**PHP**) foram estruturados para rodar em ambiente local (`localhost` via XAMPP/WAMP/MySQL Workbench). Para visualização estática ou demonstrações sem servidor PHP/MySQL ativo, a interface opera com **dados fixos (mock/fallback) diretamente no código**, preservando a exibição dos rankings, filtros e indicadores visuais.
 
 ---
 
